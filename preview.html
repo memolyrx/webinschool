@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>I AM NOT A ROBOT</title>
+<style>
+body {
+    font-family: Arial;
+    background:#f1f1f1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+#box {
+    background:white;
+    padding:20px;
+    width:340px;
+    border:1px solid #ccc;
+}
+
+#top {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+#check {
+    width:22px;
+    height:22px;
+    border:2px solid #444;
+    cursor:pointer;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:10px;
+}
+
+.item {
+    font-size:30px;
+    padding:10px;
+    border:1px solid #ccc;
+    cursor:pointer;
+    user-select:none;
+}
+
+.selected {
+    background:#4caf50;
+    color:white;
+}
+
+button {
+    margin-top:10px;
+    padding:8px;
+    width:100%;
+    cursor:pointer;
+}
+
+#jumpscare {
+    position:fixed;
+    inset:0;
+    background:black;
+    color:red;
+    font-size:60px;
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+</style>
+</head>
+<body>
+
+<div id="box">
+    <div id="top">
+        <div id="check" onclick="start()"></div>
+        <span>I'm not a robot</span>
+    </div>
+
+    <div id="game"></div>
+</div>
+
+<div id="jumpscare">😱</div>
+
+<script>
+let step = 0;
+let selected = new Set();
+
+function start() {
+    document.getElementById("check").innerHTML = "✔";
+    step = 1;
+    next();
+}
+
+function toggle(el, value) {
+    if (selected.has(value)) {
+        selected.delete(value);
+        el.classList.remove("selected");
+    } else {
+        selected.add(value);
+        el.classList.add("selected");
+    }
+}
+
+function next() {
+    selected.clear();
+    const g = document.getElementById("game");
+
+    if (step === 1) {
+        g.innerHTML = `
+        <p>Arabaları seç:</p>
+        <div class="grid">
+            <div class="item" onclick="toggle(this,'car')">🚗</div>
+            <div class="item" onclick="toggle(this,'frog')">🐸</div>
+            <div class="item" onclick="toggle(this,'car2')">🚙</div>
+        </div>
+        <button onclick="check1()">Doğrula</button>
+        `;
+    }
+
+    else if (step === 2) {
+        g.innerHTML = `
+        <p>İnsan olanı seç:</p>
+        <div class="grid">
+            <div class="item" onclick="toggle(this,'robot')">🤖</div>
+            <div class="item" onclick="toggle(this,'human')">🧍</div>
+            <div class="item" onclick="toggle(this,'alien')">👽</div>
+        </div>
+        <button onclick="check2()">Doğrula</button>
+        `;
+    }
+
+    else if (step === 3) {
+        g.innerHTML = `<p>Analiz ediliyor...</p>`;
+        setTimeout(jumpscare, 1500);
+    }
+
+    else if (step === 4) {
+        g.innerHTML = `
+        <p>"ben robot değilim" yaz:</p>
+        <input id="inp">
+        <button onclick="checkText()">Gönder</button>
+        `;
+    }
+
+    else {
+        g.innerHTML = `<h3>✔ Doğrulandı</h3><p>ama seni izliyoruz 👁️</p>`;
+    }
+}
+
+function check1() {
+    if (selected.has("car") && selected.has("car2") && selected.size === 2) {
+        step++;
+        next();
+    } else {
+        alert("YANLIŞ 🚨");
+    }
+}
+
+function check2() {
+    if (selected.has("human") && selected.size === 1) {
+        step++;
+        next();
+    } else {
+        alert("ŞÜPHELİ 🤨");
+    }
+}
+
+function checkText() {
+    let v = document.getElementById("inp").value.toLowerCase();
+    if (v.includes("robot değilim")) {
+        step++;
+        next();
+    } else {
+        alert("Robot olabilir misin? 🤖");
+    }
+}
+
+function jumpscare() {
+    const j = document.getElementById("jumpscare");
+    j.style.display="flex";
+
+    const a = new Audio("https://www.myinstants.com/media/sounds/movie_1.mp3");
+    a.play();
+
+    setTimeout(()=>{
+        j.style.display="none";
+        step++;
+        next();
+    },1000);
+}
+</script>
+
+</body>
+</html>
